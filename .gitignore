@@ -1,0 +1,23 @@
+# Runtime logs, temporary compile scratch & map backups
+Development/Component/logs/*
+!Development/Component/logs/.gitkeep
+Development/Component/backups/*
+!Development/Component/backups/.gitkeep
+Development/Component/unknownui/*
+!Development/Component/unknownui/.gitkeep
+Development/Component/plugin/ydhost/map.cfg
+Development/Component/plugin/ydhost/ydhost.cfg
+Development/Component/jasshelper.conf
+Development/Component/compiler/jasshelper/jasshelper.conf
+Development/Component/compiler/jasshelper/logs/
+
+# Temporary C/C++/FreePascal object build intermediates
+linux/src/jasshelper/build/
+linux/src/pjass/*.o
+linux/src/pjass/*.d
+linux/src/pjass/grammar.tab.c
+linux/src/pjass/grammar.tab.h
+linux/src/pjass/token.yy.c
+linux/src/pjass/token.yy.h
+linux/src/pjass/pjass
+*.mpqtmp

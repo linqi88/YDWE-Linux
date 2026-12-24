@@ -1,0 +1,1 @@
+unit ShellApi; {$mode delphi} interface uses Windows; function ShellExecute(hWnd: HWND; Operation, FileName, Parameters, Directory: PChar; ShowCmd: Integer): PtrUInt; implementation function ShellExecute(hWnd: HWND; Operation, FileName, Parameters, Directory: PChar; ShowCmd: Integer): PtrUInt; begin Result := 33; end; end.

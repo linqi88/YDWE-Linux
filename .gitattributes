@@ -1,0 +1,10 @@
+# Keep Linux build & test scripts strictly LF even when cloned on Windows
+*.sh text eol=lf
+Makefile text eol=lf
+GNUmakefile text eol=lf
+
+# Mark vendored upstream third-party directories for accurate GitHub language statistics
+OpenSource/** linguist-vendored
+ThirdParty/** linguist-vendored
+Development/Component/plugin/w3x2lni/data/** linguist-vendored
+Development/Component/plugin/w3x2lni/template/** linguist-vendored

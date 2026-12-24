@@ -1,0 +1,4 @@
+LIBRARY "yd_mutil_warcraft3"
+EXPORTS
+	Initialize
+

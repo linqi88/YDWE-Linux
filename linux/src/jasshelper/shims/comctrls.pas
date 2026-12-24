@@ -1,0 +1,1 @@
+unit ComCtrls; {$mode delphi} interface type TProgressBar = class public Position: Integer; Max: Integer; Min: Integer; Step: Integer; procedure StepIt; end; implementation procedure TProgressBar.StepIt; begin Inc(Position); end; end.
