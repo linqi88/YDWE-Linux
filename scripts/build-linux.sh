@@ -48,8 +48,12 @@ ln -sf pjass "$COMP/compiler/pjass/pjass-classic"
 
 # Step 3: Compile Wave C/JASS Preprocessor (Boost.Wave)
 echo "[2/10] Compiling ydwe-wave (C++17 + Boost.Wave)..."
+BOOST_SYS_FLAG=""
+if ldconfig -p 2>/dev/null | grep -q "libboost_system\.so" || [ -e /usr/lib/x86_64-linux-gnu/libboost_system.so ]; then
+    BOOST_SYS_FLAG="-lboost_system"
+fi
 g++ -O2 -std=c++17 "$LSRC/ydwe_wave.cpp" \
-    -lboost_wave -lboost_filesystem -lboost_thread -lboost_system -lpthread \
+    -lboost_wave -lboost_filesystem -lboost_thread $BOOST_SYS_FLAG -lpthread \
     -o "$COMP/compiler/wave/ydwe-wave"
 ln -sf ydwe-wave "$COMP/compiler/wave/Wave"
 
