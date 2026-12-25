@@ -30,6 +30,7 @@ cat > "$REPO_ROOT/Development/Build/include/YDWEVersionBuild.h" <<EOF
 #endif // YDWE_VERSION_BUILD_H_INCLUDED
 EOF
 
+if [[ ! -f "$COMP/script/common/gitlog.lua" ]]; then
 cat > "$COMP/script/common/gitlog.lua" <<EOF
 return {
     commit = "linux-x86_64-complete",
@@ -37,6 +38,7 @@ return {
     build = ${BUILD_NUM},
 }
 EOF
+fi
 
 # Step 2: Compile PJass (lep/pjass)
 echo "[1/10] Compiling pjass (C + Flex + Bison)..."

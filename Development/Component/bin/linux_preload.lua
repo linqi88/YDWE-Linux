@@ -83,25 +83,124 @@ end
 local ydwe_root_str = os.getenv('YDWE_ROOT') or '.'
 yn.filesystem.__ydwe_path = yn.filesystem.path(ydwe_root_str)
 yn.filesystem.__ydwe_devpath = yn.filesystem.path(ydwe_root_str)
-local function resolve_configured_war3_path()
-    local env_p = os.getenv('YDWE_WAR3_PATH')
-    if env_p and env_p ~= '' then
-        local rp = yn.resolve_ci and yn.resolve_ci(env_p) or env_p
-        return rp, true
+
+do
+    local default_cfg = ydwe_root_str .. '/bin/EverConfig.cfg'
+    local f_chk = raw_io_open(default_cfg, 'rb')
+    if f_chk then
+        f_chk:close()
+    elseif yn.filesystem.exists(ydwe_root_str .. '/bin') then
+        local f_init = raw_io_open(default_cfg, 'wb')
+        if f_init then f_init:close() end
     end
-    local cf = raw_io_open(ydwe_root_str .. '/bin/EverConfig.cfg', 'rb')
-    if cf then
-        local txt = cf:read('a')
-        cf:close()
-        local cfg_p = txt:match('Warcraft3Path%s*=%s*([^\r\n]+)')
-        if cfg_p then
-            cfg_p = cfg_p:gsub('^%s+', ''):gsub('%s+$', '')
-            if cfg_p ~= '' then
-                local rp = yn.resolve_ci and yn.resolve_ci(cfg_p) or cfg_p
-                if yn.filesystem.exists(rp) then
-                    return rp, true
+end
+
+local function has_classic_war3_mpq(dir_str)
+    if not dir_str or dir_str == '' or not yn.filesystem.is_directory(dir_str) then
+        return false
+    end
+    for _, mpq_name in ipairs({ 'war3.mpq', 'War3Patch.mpq' }) do
+        local probe = yn.resolve_ci and yn.resolve_ci(dir_str .. '/' .. mpq_name) or (dir_str .. '/' .. mpq_name)
+        if yn.filesystem.exists(probe) then
+            return true
+        end
+    end
+    return false
+end
+
+local function unwrap_war3_dir(raw_dir)
+    if not raw_dir or raw_dir == '' then return '' end
+    local clean = norm_path(raw_dir):gsub('/+$', '')
+    if clean == '' then clean = '/' end
+    local rp = yn.resolve_ci and yn.resolve_ci(clean) or clean
+    if has_classic_war3_mpq(rp) then return rp end
+    if yn.filesystem.is_directory(rp) then
+        local ok, iter = pcall(function() return yn.filesystem.path(rp):list_directory() end)
+        if ok and iter then
+            local matches = {}
+            for sub in iter do
+                local sub_str = norm_path(sub)
+                if has_classic_war3_mpq(sub_str) then
+                    matches[#matches + 1] = sub_str
                 end
             end
+            if #matches > 0 then
+                table.sort(matches)
+                return matches[1]
+            end
+        end
+    end
+    return rp
+end
+
+local function read_linqi_json_war3_dir(cfg_file)
+    local f = raw_io_open(cfg_file, 'rb')
+    if not f then return nil end
+    local txt = f:read('a') or ''
+    f:close()
+    local val = txt:match('"war3Dir"%s*:%s*"([^"]+)"')
+    if val then return (val:gsub('\\\\', '\\')) end
+    return nil
+end
+
+local function read_war3_env_client_dir(env_file)
+    local f = raw_io_open(env_file, 'rb')
+    if not f then return nil end
+    local txt = f:read('a') or ''
+    f:close()
+    local line = txt:match('[^\r\n]*CLIENT_DIR=([^\r\n]+)')
+    if not line then return nil end
+    line = line:gsub('^%s+', ''):gsub('%s+$', '')
+    if line:sub(1, 1) == '"' and line:sub(-1) == '"' then
+        line = line:sub(2, -2)
+    elseif line:sub(1, 1) == "'" and line:sub(-1) == "'" then
+        line = line:sub(2, -2)
+    else
+        line = line:gsub('\\(.)', '%1')
+    end
+    return line ~= '' and line or nil
+end
+
+local function resolve_configured_war3_path()
+    local candidates = {}
+    local function add_cand(p)
+        if type(p) == 'string' then
+            p = p:gsub('^%s+', ''):gsub('%s+$', '')
+            if p ~= '' then candidates[#candidates + 1] = p end
+        end
+    end
+
+    add_cand(os.getenv('YDWE_WAR3_PATH'))
+    local cf = raw_io_open(ydwe_root_str .. '/bin/EverConfig.cfg', 'rb')
+    if cf then
+        local txt = cf:read('a') or ''
+        cf:close()
+        add_cand(txt:match('Warcraft3Path%s*=%s*([^\r\n]+)'))
+    end
+    add_cand(os.getenv('WAR3_DIR'))
+    add_cand(os.getenv('WARCRAFT3_DIR'))
+
+    local home = os.getenv('HOME') or ''
+    local xdg_cfg = os.getenv('XDG_CONFIG_HOME') or (home ~= '' and (home .. '/.config') or '')
+    add_cand(os.getenv('LINQI_WAR3_CONFIG') and read_linqi_json_war3_dir(os.getenv('LINQI_WAR3_CONFIG')))
+    if xdg_cfg ~= '' then
+        add_cand(read_linqi_json_war3_dir(xdg_cfg .. '/linqi-war3/config.json'))
+    end
+    local w3l_home = os.getenv('WAR3_LINUX_HOME')
+    if w3l_home and w3l_home ~= '' then
+        add_cand(read_war3_env_client_dir(w3l_home .. '/config.env'))
+    end
+    if xdg_cfg ~= '' then
+        add_cand(read_war3_env_client_dir(xdg_cfg .. '/warcraft3-linux/config.env'))
+        add_cand(read_war3_env_client_dir(xdg_cfg .. '/warcraft3-linux/war3.env'))
+    end
+    add_cand(read_war3_env_client_dir(ydwe_root_str .. '/../../Warcraft3-Linux/.runtime/config.env'))
+    add_cand(read_war3_env_client_dir(ydwe_root_str .. '/../../../Warcraft3-Linux/.runtime/config.env'))
+
+    for _, raw_p in ipairs(candidates) do
+        local uw = unwrap_war3_dir(raw_p)
+        if has_classic_war3_mpq(uw) or yn.filesystem.exists(uw) then
+            return uw, true
         end
     end
     local fallback = ydwe_root_str .. '/logs/_virtual_war3'
@@ -111,6 +210,8 @@ end
 local _w3p, _has_real_war3 = resolve_configured_war3_path()
 yn.filesystem.__war3_path = yn.filesystem.path(_w3p)
 yn.filesystem.__has_real_war3 = _has_real_war3
+yn.filesystem.__unwrap_war3_dir = unwrap_war3_dir
+yn.filesystem.__resolve_war3_dir = resolve_configured_war3_path
 if not yn.filesystem.war3_path then
     function yn.filesystem.war3_path()
         return yn.filesystem.__war3_path

@@ -156,8 +156,18 @@ local function run_test_map(map_p, opts)
     if not w3dir or w3dir == '' then
         w3dir = ini.Linux and ini.Linux.Warcraft3Path or ''
     end
-    if w3dir and w3dir ~= '' and yn.resolve_ci then
-        w3dir = yn.resolve_ci(w3dir)
+    if not w3dir or w3dir == '' then
+        w3dir = os.getenv('WAR3_DIR') or os.getenv('WARCRAFT3_DIR') or ''
+    end
+    if w3dir and w3dir ~= '' then
+        if fs.__unwrap_war3_dir then
+            w3dir = fs.__unwrap_war3_dir(w3dir)
+        elseif yn.resolve_ci then
+            w3dir = yn.resolve_ci(w3dir)
+        end
+    elseif fs.__resolve_war3_dir then
+        local resolved_w3, has_real = fs.__resolve_war3_dir()
+        if has_real then w3dir = resolved_w3 end
     end
     local war3_exe = (w3dir and w3dir ~= '') and (yn.resolve_ci and yn.resolve_ci(w3dir .. '/War3.exe') or (w3dir .. '/War3.exe')) or ''
     local has_war3_exe = (war3_exe ~= '' and fs.exists(fs.path(war3_exe)))

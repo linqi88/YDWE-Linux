@@ -12,6 +12,7 @@ Development/Component/compiler/jasshelper/jasshelper.conf
 Development/Component/compiler/jasshelper/logs/
 
 # Temporary C/C++/FreePascal object build intermediates
+Development/Build/
 linux/src/jasshelper/build/
 linux/src/pjass/*.o
 linux/src/pjass/*.d
