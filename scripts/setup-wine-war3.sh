@@ -37,10 +37,15 @@ RES_W=1024
 RES_H=768
 INSTALL_DEPS=0
 INSTALL_WOW64=0
-WOW64_VERSION="11.23"
+WOW64_VERSION="${YDWE_WOW64_VER:-11.23}"
 WOW64_BASE_DIR="${YDWE_WOW64_DIR:-$HOME/.local/share/ydwe-wine}"
 WOW64_URL="${YDWE_WOW64_URL:-https://github.com/Kron4ek/Wine-Builds/releases/download/${WOW64_VERSION}/wine-${WOW64_VERSION}-amd64-wow64.tar.xz}"
 WOW64_LOCAL_TAR="${YDWE_WOW64_TAR:-}"
+DEFAULT_WOW64_SHA256_11_23="9f5cda8a0f5f8ca0e08337fd133952ae49f0eddf9f63a6879ccec47cdfcc294d"
+WOW64_SHA256="${YDWE_WOW64_SHA256:-}"
+if [[ -z "$WOW64_SHA256" && "$WOW64_VERSION" == "11.23" && -z "${YDWE_WOW64_URL:-}" && -z "${YDWE_WOW64_TAR:-}" ]]; then
+    WOW64_SHA256="$DEFAULT_WOW64_SHA256_11_23"
+fi
 CHECK_ONLY=0
 MUTE_AUDIO="auto"
 
@@ -239,12 +244,21 @@ install_portable_wow64() {
         if [[ ! -f "$archive_path" ]]; then
             echo "[wow64] Downloading portable Wine ${WOW64_VERSION} New WoW64 (amd64-wow64, pure 64-bit syscalls)..."
             echo "        Source: $WOW64_URL"
-            curl -fL --retry 3 \
-                -A "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)" \
+            curl -fL --retry 3 ${CURL_USER_AGENT:+-A "$CURL_USER_AGENT"} \
                 -o "$archive_path.part" "$WOW64_URL"
             mv "$archive_path.part" "$archive_path"
             cleanup_tar=1
         fi
+    fi
+    if [[ -n "$WOW64_SHA256" ]]; then
+        local actual_sha
+        actual_sha="$(sha256sum "$archive_path" | awk '{print $1}')"
+        if [[ "${actual_sha,,}" != "${WOW64_SHA256,,}" ]]; then
+            [[ "$cleanup_tar" -eq 1 ]] && rm -f "$archive_path"
+            echo "[ERROR] Wine WoW64 archive SHA-256 mismatch: expected $WOW64_SHA256, got $actual_sha" >&2
+            exit 1
+        fi
+        echo "[wow64] Verified Wine WoW64 archive SHA-256: $actual_sha"
     fi
     echo "[wow64] Extracting $(basename "$archive_path") -> $WOW64_BASE_DIR ..."
     tar -xJf "$archive_path" --touch -C "$WOW64_BASE_DIR"
@@ -506,7 +520,9 @@ fi
 export WINEPREFIX="$TARGET_PREFIX_ABS"
 export WINEDEBUG="-all"
 export WINEDLLOVERRIDES="mscoree,mshtml="
-WINE_LOCALE="${YDWE_WINE_LANG:-zh_CN.UTF-8}"
+DEFAULT_HOST_LOCALE="C.UTF-8"
+locale -a 2>/dev/null | grep -qi '^zh_CN\.utf-*8$' && DEFAULT_HOST_LOCALE="zh_CN.UTF-8"
+WINE_LOCALE="${YDWE_WINE_LANG:-$DEFAULT_HOST_LOCALE}"
 run_wine_reg() {
     LANG="$WINE_LOCALE" LC_ALL="$WINE_LOCALE" "$REG_WINE_BIN" reg "$@" 2>/dev/null
 }
