@@ -1,6 +1,6 @@
 # YDWE for Linux (x86_64 Complete Edition)
 
-基于开源项目 [`actboy168/YDWE`](https://github.com/actboy168/YDWE) (v1.32.12)、[`sumneko/w3x2lni`](https://github.com/sumneko/w3x2lni) (v2.7.3)、[`shuen4/jasshelper`](https://github.com/shuen4/jasshelper) (0.A.9.1) 与 [`lep/pjass`](https://github.com/lep/pjass) 构建的 **100% 完整目录对标 Linux x86_64 原生版 YDWE**。
+基于开源项目 [`actboy168/YDWE`](https://github.com/actboy168/YDWE) (v1.32.12)、[`sumneko/w3x2lni`](https://github.com/sumneko/w3x2lni) (v2.7.3)、[`shuen4/jasshelper`](https://github.com/shuen4/jasshelper) (0.A.9.1) 与 [`lep/pjass`](https://github.com/lep/pjass) 构建的 **100% 完整目录对标 Linux x86_64 原生版 YDWE**（原生联动开源 Linux 运行时套件 [`Warcraft3-Linux`](https://github.com/linqi88/Warcraft3-Linux)）。
 
 本仓库完整保留了 Windows 版 YDWE 的**全部目录结构、全部 53 个核心 Lua 运行时脚本、全部 242 个 UI/JAPI/YDTrigger 触发器定义与扩展库、全部 253 个中英文 MPQ 数据与界面皮肤文件、全部 59 张官方演示地图（`.w3x`/`.w3m`，共 66 个文件）及全部 38 个 `YDWE.sln` 上游工程源码**，并通过了针对真实 **Warcraft III 1.27a (`1.27.0.52240`) 全量 436 张地图语料库**（`157` 张客户端磁盘地图 + `220` 张四层 MPQ 战役/补丁内嵌地图 + `59` 张 YDWE 官方演示地图）与 **230 张真实 MPQ BLP1 贴图**的 100% 零遗漏回归测试与 Wine 11.23 New WoW64 + Xvfb 实机拉起验证。
 
@@ -105,13 +105,13 @@ make test    # 运行全部 18 大项自动化验收测试（含 4 进程并发�
 ./ydwe -war3 -loadfile output_map.w3x
 ```
 
-### 4. 一键推送至你自己的 GitHub 仓库
+### 4. 与 `Warcraft3-Linux` 联动绑定
 
-本仓库已完成 Git 初始化与干净提交（不含任何本地机器绝对路径或临时编译日志），解压后直接绑定远端地址即可推送，GitHub Actions (`linux-ci.yml`) 将在云端自动执行源码构建与 18 项回归测试：
+本仓库与开源 Linux 运行时启动器 [`linqi88/Warcraft3-Linux`](https://github.com/linqi88/Warcraft3-Linux) 原生配套。在已部署 `Warcraft3-Linux` 的环境上，可一键将客户端路径与 Wine 11.23 New WoW64 运行时配置同步写入本地 `EverConfig.cfg`：
 
 ```bash
-git remote add origin https://github.com/<你的用户名>/<你的仓库名>.git
-git push -u origin main
+/path/to/Warcraft3-Linux/war3-linux bind-ydwe "$(pwd)"
+./ydwe test-map output_map.w3x --xvfb --opengl --window --timeout 15
 ```
 
 ## Windows 版 vs. Linux 版模块完整度对标表
