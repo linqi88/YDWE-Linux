@@ -6,6 +6,15 @@ COMP="$REPO_ROOT/Development/Component"
 LSRC="$REPO_ROOT/linux/src"
 LUA_INC="${LUA_INC:-/usr/include/lua5.4}"
 
+# Create lowercase/mixed-case symlink aliases on case-sensitive Linux filesystems without clobbering case-insensitive NTFS mounts
+ensure_case_alias() {
+    local target="$1"
+    local link_path="$2"
+    if [[ ! -e "$link_path" ]]; then
+        ln -sf "$target" "$link_path"
+    fi
+}
+
 echo "============================================================"
 echo " Building Complete YDWE for Linux (x86_64 Native + Runtime) "
 echo "============================================================"
@@ -61,6 +70,26 @@ ln -sf ydwe-wave "$COMP/compiler/wave/Wave"
 
 # Step 4: Compile JassHelper 0.A.9.1 (64-bit FreePascal + libstorm)
 echo "[3/10] Compiling clijasshelper (FreePascal 64-bit + StormLib)..."
+ensure_case_alias PluginTypes.pas "$LSRC/jasshelper/plugintypes.pas"
+ensure_case_alias StringHash.pas "$LSRC/jasshelper/stringhash.pas"
+ensure_case_alias vxFilesys.pas "$LSRC/jasshelper/vxfilesys.pas"
+ensure_case_alias ZincSymbols.pas "$LSRC/jasshelper/zincsymbols.pas"
+for _pair in \
+    "fasTATE.pas:fastate.pas" \
+    "GOLDParser.pas:goldparser.pas" \
+    "GOLDParserCMP.pas:goldparsercmp.pas" \
+    "GrammarReader.pas:grammarreader.pas" \
+    "LRAction.pas:lraction.pas" \
+    "MainForm.pas:mainform.pas" \
+    "MemLeakFinder.pas:memleakfinder.pas" \
+    "Rule.pas:rule.pas" \
+    "SourceFeeder.pas:sourcefeeder.pas" \
+    "Symbol.pas:symbol.pas" \
+    "Token.pas:token.pas" \
+    "Variables.pas:variables.pas"
+do
+    ensure_case_alias "${_pair%%:*}" "$LSRC/jasshelper/gold/${_pair##*:}"
+done
 mkdir -p "$LSRC/jasshelper/build"
 fpc -O2 -Mdelphi \
     -Fu"$LSRC/jasshelper" \
@@ -121,6 +150,7 @@ g++ -O2 -std=c++17 -fPIC -shared -include cstddef \
 
 # Step 8: Compile BlpConv (from Development/Core/BlpConv + libjpeg + libpng)
 echo "[7/10] Compiling BlpConv (libblpconv.so + blpconv CLI + blpconv.so Lua)..."
+ensure_case_alias windows.h "$LSRC/compat_inc/Windows.h"
 g++ -O2 -std=c++17 -Wno-multichar -fPIC -shared \
     -include "$LSRC/compat_inc/windows.h" \
     -I"$LSRC/compat_inc" -I"$REPO_ROOT/Development/Core/BlpConv" \
@@ -191,7 +221,7 @@ echo "[10/10] Compiling native ELF64 launchers (ydwe, Component/ydwe, bin/ydweco
 g++ -O2 -std=c++17 -DLAUNCHER_MODE=1 "$LSRC/ydwe_launcher.cpp" -o "$REPO_ROOT/ydwe"
 g++ -O2 -std=c++17 -DLAUNCHER_MODE=2 "$LSRC/ydwe_launcher.cpp" -o "$COMP/ydwe"
 g++ -O2 -std=c++17 -DLAUNCHER_MODE=3 "$LSRC/ydwe_launcher.cpp" -o "$COMP/bin/ydweconfig"
-ln -sf ydweconfig "$COMP/bin/YDWEConfig"
+ensure_case_alias ydweconfig "$COMP/bin/YDWEConfig"
 g++ -O2 -std=c++17 -DLAUNCHER_MODE=4 "$LSRC/ydwe_launcher.cpp" -o "$COMP/bin/w2l"
 g++ -O2 -std=c++17 -DLAUNCHER_MODE=5 "$LSRC/ydwe_launcher.cpp" -o "$COMP/bin/lua"
 [[ -f "$COMP/bin/EverConfig.cfg" ]] || "$REPO_ROOT/ydwe" config reset >/dev/null 2>&1 || : > "$COMP/bin/EverConfig.cfg"

@@ -1,1 +1,0 @@
-GOLDParserCMP.pas

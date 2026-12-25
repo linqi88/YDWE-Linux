@@ -1,7 +1,40 @@
-# Keep Linux build & test scripts strictly LF even when cloned on Windows
+# Keep Linux build, config, and cross-platform source files strictly LF even when cloned on Windows
 *.sh text eol=lf
 Makefile text eol=lf
 GNUmakefile text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+Development/Component/bin/*.lua text eol=lf
+linux/src/*.cpp text eol=lf
+linux/src/compat_inc/** text eol=lf
+linux/src/jasshelper/*.pas text eol=lf
+linux/src/jasshelper/*.dpr text eol=lf
+linux/src/jasshelper/gold/*.pas text eol=lf
+linux/src/jasshelper/gold/*.dpr text eol=lf
+linux/src/jasshelper/shims/*.pas text eol=lf
+linux/src/pjass/*.c text eol=lf
+linux/src/pjass/*.h text eol=lf
+linux/src/pjass/*.l text eol=lf
+linux/src/pjass/*.y text eol=lf
+
+# Preserve exact byte line endings for compiler test fixtures & binary artifacts
+linux/src/pjass/tests/**/*.j -text
+*.so binary
+*.dll binary
+*.exe binary
+*.w3x binary
+*.w3m binary
+*.w3n binary
+*.mpq binary
+*.blp binary
+*.cgt binary
+*.pgt binary
+*.res binary
+*.ico binary
+*.png binary
+*.db binary
 
 # Mark vendored upstream third-party directories for accurate GitHub language statistics
 OpenSource/** linguist-vendored

@@ -1,1 +1,0 @@
-GOLDParser.pas
