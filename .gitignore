@@ -21,3 +21,5 @@ linux/src/pjass/token.yy.c
 linux/src/pjass/token.yy.h
 linux/src/pjass/pjass
 *.mpqtmp
+EverConfig.cfg
+Development/Component/bin/EverConfig.cfg
