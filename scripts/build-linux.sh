@@ -192,6 +192,6 @@ g++ -O2 -std=c++17 -DLAUNCHER_MODE=3 "$LSRC/ydwe_launcher.cpp" -o "$COMP/bin/ydw
 ln -sf ydweconfig "$COMP/bin/YDWEConfig"
 g++ -O2 -std=c++17 -DLAUNCHER_MODE=4 "$LSRC/ydwe_launcher.cpp" -o "$COMP/bin/w2l"
 g++ -O2 -std=c++17 -DLAUNCHER_MODE=5 "$LSRC/ydwe_launcher.cpp" -o "$COMP/bin/lua"
-
+[[ -f "$COMP/bin/EverConfig.cfg" ]] || "$REPO_ROOT/ydwe" config reset >/dev/null 2>&1 || : > "$COMP/bin/EverConfig.cfg"
 echo " Build Complete! All 10 Native Linux Component Groups Ready. "
 echo "============================================================"
